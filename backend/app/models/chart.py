@@ -1,0 +1,1 @@
+"""Chart ORM model."""

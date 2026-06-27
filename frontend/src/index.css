@@ -1,0 +1,157 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --background: 224 28% 6%;
+    --foreground: 210 40% 98%;
+    --card: 224 24% 10%;
+    --card-foreground: 210 40% 98%;
+    --popover: 224 24% 10%;
+    --popover-foreground: 210 40% 98%;
+    --primary: 252 85% 65%;
+    --primary-foreground: 210 40% 98%;
+    --secondary: 224 20% 16%;
+    --secondary-foreground: 210 40% 98%;
+    --muted: 224 18% 14%;
+    --muted-foreground: 215 16% 62%;
+    --accent: 224 20% 18%;
+    --accent-foreground: 210 40% 98%;
+    --destructive: 0 72% 55%;
+    --destructive-foreground: 210 40% 98%;
+    --border: 224 16% 18%;
+    --input: 224 16% 18%;
+    --ring: 252 85% 65%;
+    --radius: 0.75rem;
+    --glow: 252 85% 65%;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    @apply bg-background text-foreground antialiased;
+    font-family: "Inter", system-ui, -apple-system, sans-serif;
+    font-feature-settings: "rlig" 1, "calt" 1;
+  }
+
+  ::selection {
+    background: hsl(var(--primary) / 0.35);
+    color: hsl(var(--foreground));
+  }
+}
+
+@layer components {
+  .app-mesh {
+    background-color: hsl(var(--background));
+    background-image:
+      radial-gradient(ellipse 80% 50% at 20% -10%, hsl(252 85% 65% / 0.18), transparent 50%),
+      radial-gradient(ellipse 60% 40% at 90% 10%, hsl(190 90% 50% / 0.12), transparent 45%),
+      radial-gradient(ellipse 50% 30% at 50% 100%, hsl(280 70% 50% / 0.08), transparent 50%);
+  }
+
+  .glass-panel {
+    @apply border border-white/[0.08] bg-card/70 backdrop-blur-xl;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.35);
+  }
+
+  .glass-panel-strong {
+    @apply border border-white/[0.1] bg-card/85 backdrop-blur-2xl;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.35);
+  }
+
+  .gradient-text {
+    @apply bg-gradient-to-r from-violet-300 via-fuchsia-300 to-cyan-300 bg-clip-text text-transparent;
+  }
+
+  .gradient-border {
+    position: relative;
+    background: hsl(var(--card));
+    border-radius: var(--radius);
+  }
+
+  .gradient-border::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    padding: 1px;
+    background: linear-gradient(
+      135deg,
+      hsl(252 85% 65% / 0.5),
+      hsl(190 90% 50% / 0.2),
+      transparent 60%
+    );
+    -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+    mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+    pointer-events: none;
+  }
+
+  .interactive-card {
+    @apply transition-all duration-300 ease-out hover:-translate-y-0.5 hover:border-primary/30;
+  }
+
+  .interactive-card:hover {
+    box-shadow: 0 0 40px hsl(252 85% 65% / 0.15);
+  }
+
+  .nav-item-active {
+    @apply bg-gradient-to-r from-violet-600/90 to-indigo-600/90 text-white;
+    box-shadow: 0 0 20px hsl(252 85% 65% / 0.2);
+  }
+
+  .shimmer {
+    background: linear-gradient(
+      90deg,
+      hsl(var(--muted)) 0%,
+      hsl(var(--accent)) 50%,
+      hsl(var(--muted)) 100%
+    );
+    background-size: 200% 100%;
+    animation: shimmer 1.5s infinite;
+  }
+}
+
+@layer utilities {
+  .animate-in {
+    animation: fade-up 0.45s ease-out both;
+  }
+
+  .animate-in-delay-1 {
+    animation: fade-up 0.45s ease-out 0.08s both;
+  }
+
+  .animate-in-delay-2 {
+    animation: fade-up 0.45s ease-out 0.16s both;
+  }
+}
+
+@keyframes fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes shimmer {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}

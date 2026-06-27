@@ -1,0 +1,6 @@
+name,age,city,salary,joined,is_active
+Alice,30,New York,75000.5,2023-01-15,true
+Bob,25,London,,2023-02-20,false
+Carol,28,Paris,68000.0,2023-03-10,true
+Alice,30,New York,75000.5,2023-01-15,true
+Dan,,Berlin,54000.0,invalid-date,true
