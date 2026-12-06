@@ -10,7 +10,7 @@ import { cn } from "@/lib/utils";
 interface ErrorAlertProps {
   title?: string;
   message: string;
-  onRetry?: () => void;
+  onRetry?: (() => void) | undefined;
   className?: string;
 }
 
@@ -49,6 +49,6 @@ function getErrorMessage(error: unknown): string {
   return "An unexpected error occurred.";
 }
 
-export function QueryError({ error, onRetry }: { error: unknown; onRetry?: () => void }) {
+export function QueryError({ error, onRetry }: { error: unknown; onRetry?: (() => void) | undefined }) {
   return <ErrorAlert message={getErrorMessage(error)} onRetry={onRetry} />;
 }

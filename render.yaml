@@ -1,0 +1,54 @@
+# Render Blueprint — deploys the API and the web app on Render's free tier.
+# Deploy: Render dashboard → New → Blueprint → select this repo.
+#
+# Secrets (GEMINI_API_KEY) are NOT stored here. You enter them in the Render
+# dashboard when prompted (sync: false).
+#
+# Free-tier caveats:
+#   - The API sleeps after ~15 min idle; the first request after that takes ~30–60 s.
+#   - The disk is ephemeral: uploads and the SQLite DB reset on every redeploy/restart.
+
+services:
+  # ── Backend: FastAPI + LangGraph + SQLite ──────────────────────────────
+  - type: web
+    name: data-analyst-api
+    runtime: python
+    plan: free
+    rootDir: backend
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /api/health
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.8
+      - key: ENVIRONMENT
+        value: production
+      - key: DEBUG
+        value: "false"
+      - key: ALLOWED_ORIGINS
+        value: https://data-analyst-web.onrender.com
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: GEMINI_MODEL
+        value: gemini-1.5-flash
+      - key: DATABASE_URL
+        value: sqlite:///./data_analyst.db
+
+  # ── Frontend: React + Vite static site ────────────────────────────────
+  - type: web
+    name: data-analyst-web
+    runtime: static
+    plan: free
+    rootDir: frontend
+    buildCommand: npm ci && npm run build
+    staticPublishPath: dist
+    envVars:
+      - key: NODE_VERSION
+        value: 20
+      - key: VITE_API_URL
+        value: https://data-analyst-api.onrender.com/api
+    routes:
+      # Single-page app: send unknown paths to index.html so React Router works.
+      - type: rewrite
+        source: /*
+        destination: /index.html

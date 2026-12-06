@@ -1,7 +1,6 @@
 /** Pipeline API types. */
 
 import type { DatasetAnalysisResponse } from "@/types/analysis";
-import type { ChatQueryResponse } from "@/types/chat";
 import type { VisualizationResponse } from "@/types/chart";
 import type { EDAResponse } from "@/types/eda";
 import type { InsightResponse } from "@/types/insights";

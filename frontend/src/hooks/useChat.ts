@@ -17,7 +17,7 @@ export function useChat(datasetId: string | undefined) {
 
   const mutation = useMutation({
     mutationFn: (question: string) => askQuestion(datasetId!, question, false),
-    onSuccess: (response, question) => {
+    onSuccess: (response) => {
       const assistantMessage: ChatMessage = {
         id: createMessageId(),
         role: "assistant",

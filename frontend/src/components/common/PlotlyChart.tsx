@@ -29,12 +29,17 @@ const defaultConfig: Partial<Config> = {
 };
 
 export function PlotlyChart({ data, layout, config, className, title }: PlotlyChartProps) {
+  const mergedLayout: Partial<Layout> = { ...defaultLayout, ...layout };
+  if (title) {
+    delete mergedLayout.title;
+  }
+
   return (
     <figure className={cn("w-full", className)}>
       {title && <figcaption className="mb-2 text-sm font-medium text-foreground">{title}</figcaption>}
       <Plot
         data={data}
-        layout={{ ...defaultLayout, ...layout, title: title ? undefined : layout?.title }}
+        layout={mergedLayout}
         config={{ ...defaultConfig, ...config }}
         style={{ width: "100%", height: "100%" }}
         useResizeHandler
