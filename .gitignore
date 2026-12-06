@@ -12,10 +12,10 @@ venv/
 node_modules/
 dist/
 
-# Generated
-uploads/
-reports/
-logs/
+# Generated (anchored so source folders like src/components/reports/ are kept)
+/backend/uploads/
+/backend/reports/
+/backend/logs/
 *.db
 *.sqlite3
 

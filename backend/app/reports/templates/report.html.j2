@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Analysis Report — {{ original_filename }}</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --accent: #2563eb;
+      --border: #e2e8f0;
+    }
+    * { box-sizing: border-box; }
+    body {
+      font-family: "Segoe UI", system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      margin: 0;
+      padding: 2rem;
+    }
+    .container { max-width: 960px; margin: 0 auto; }
+    header {
+      background: linear-gradient(135deg, #1e3a8a, #2563eb);
+      color: white;
+      padding: 2rem;
+      border-radius: 12px;
+      margin-bottom: 2rem;
+    }
+    header h1 { margin: 0 0 0.5rem; font-size: 1.75rem; }
+    header p { margin: 0; opacity: 0.9; font-size: 0.95rem; }
+    section {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1.5rem;
+      margin-bottom: 1.25rem;
+    }
+    section h2 {
+      margin-top: 0;
+      color: var(--accent);
+      font-size: 1.2rem;
+      border-bottom: 2px solid var(--border);
+      padding-bottom: 0.5rem;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+      margin-top: 0.75rem;
+    }
+    th, td {
+      border: 1px solid var(--border);
+      padding: 0.5rem 0.75rem;
+      text-align: left;
+    }
+    th { background: #f1f5f9; }
+    ul { padding-left: 1.25rem; }
+    li { margin-bottom: 0.35rem; }
+    .metric-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 1rem;
+      margin-top: 0.75rem;
+    }
+    .metric {
+      background: #f1f5f9;
+      border-radius: 8px;
+      padding: 0.75rem 1rem;
+    }
+    .metric .label { font-size: 0.8rem; color: var(--muted); }
+    .metric .value { font-size: 1.25rem; font-weight: 600; }
+    .chart-list { list-style: none; padding: 0; }
+    .chart-list li {
+      padding: 0.5rem 0;
+      border-bottom: 1px solid var(--border);
+    }
+    footer {
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.85rem;
+      margin-top: 2rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>Data Analysis Report</h1>
+      <p>{{ original_filename }} · Dataset ID: {{ dataset_id }}</p>
+      <p>Generated: {{ generated_at }}</p>
+    </header>
+
+    <section id="executive-summary">
+      <h2>Executive Summary</h2>
+      <p>{{ executive_summary }}</p>
+    </section>
+
+    <section id="dataset-overview">
+      <h2>Dataset Overview</h2>
+      <div class="metric-grid">
+        <div class="metric">
+          <div class="label">Rows</div>
+          <div class="value">{{ dataset_overview.row_count }}</div>
+        </div>
+        <div class="metric">
+          <div class="label">Columns</div>
+          <div class="value">{{ dataset_overview.column_count }}</div>
+        </div>
+        <div class="metric">
+          <div class="label">Duplicates</div>
+          <div class="value">{{ dataset_overview.duplicate_row_count }}</div>
+        </div>
+        <div class="metric">
+          <div class="label">Memory</div>
+          <div class="value">{{ dataset_overview.memory_usage_bytes }} B</div>
+        </div>
+      </div>
+      {% if dataset_overview.column_names %}
+      <p><strong>Columns:</strong> {{ dataset_overview.column_names | join(", ") }}</p>
+      {% endif %}
+    </section>
+
+    <section id="data-quality">
+      <h2>Data Quality</h2>
+      <div class="metric-grid">
+        <div class="metric">
+          <div class="label">Quality Score</div>
+          <div class="value">{{ data_quality.quality_score }} / 100</div>
+        </div>
+        <div class="metric">
+          <div class="label">Missing (before)</div>
+          <div class="value">{{ data_quality.missing_values_before }}</div>
+        </div>
+        <div class="metric">
+          <div class="label">Missing (after)</div>
+          <div class="value">{{ data_quality.missing_values_after }}</div>
+        </div>
+        <div class="metric">
+          <div class="label">Outliers Handled</div>
+          <div class="value">{{ data_quality.outliers_handled }}</div>
+        </div>
+      </div>
+      {% if data_quality.actions %}
+      <table>
+        <thead>
+          <tr><th>Action</th><th>Column</th><th>Detail</th><th>Affected</th></tr>
+        </thead>
+        <tbody>
+          {% for action in data_quality.actions %}
+          <tr>
+            <td>{{ action.action }}</td>
+            <td>{{ action.column or "—" }}</td>
+            <td>{{ action.detail }}</td>
+            <td>{{ action.affected_count }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+      {% endif %}
+    </section>
+
+    <section id="eda-results">
+      <h2>EDA Results</h2>
+      {% if eda_results.numerical %}
+      <h3>Numerical Summary</h3>
+      <table>
+        <thead>
+          <tr><th>Column</th><th>Mean</th><th>Std</th><th>Min</th><th>Max</th></tr>
+        </thead>
+        <tbody>
+          {% for col in eda_results.numerical %}
+          <tr>
+            <td>{{ col.column }}</td>
+            <td>{{ col.mean }}</td>
+            <td>{{ col.std }}</td>
+            <td>{{ col.min }}</td>
+            <td>{{ col.max }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+      {% endif %}
+      {% if eda_results.strong_correlations %}
+      <h3>Strong Correlations</h3>
+      <ul>
+        {% for pair in eda_results.strong_correlations %}
+        <li>{{ pair.column_a }} ↔ {{ pair.column_b }}: {{ pair.correlation }}</li>
+        {% endfor %}
+      </ul>
+      {% endif %}
+    </section>
+
+    <section id="visualizations">
+      <h2>Visualizations</h2>
+      {% if visualizations %}
+      <ul class="chart-list">
+        {% for chart in visualizations %}
+        <li>
+          <strong>{{ chart.title }}</strong> ({{ chart.chart_type }})
+          — {{ chart.columns | join(", ") }}
+        </li>
+        {% endfor %}
+      </ul>
+      {% else %}
+      <p>No visualizations generated.</p>
+      {% endif %}
+    </section>
+
+    <section id="insights">
+      <h2>Insights</h2>
+      {% for category, items in insights.items() %}
+        {% if items %}
+        <h3>{{ category | replace("_", " ") | title }}</h3>
+        <ul>
+          {% for item in items %}
+          <li><strong>{{ item.title }}:</strong> {{ item.description }}</li>
+          {% endfor %}
+        </ul>
+        {% endif %}
+      {% endfor %}
+    </section>
+
+    <section id="recommendations">
+      <h2>Recommendations</h2>
+      {% if recommendations %}
+      <ul>
+        {% for rec in recommendations %}
+        <li><strong>{{ rec.title }}:</strong> {{ rec.description }}</li>
+        {% endfor %}
+      </ul>
+      {% else %}
+      <p>No recommendations available.</p>
+      {% endif %}
+    </section>
+
+    <footer>
+      Agentic Autonomous Data Analyst — Automated Report
+    </footer>
+  </div>
+</body>
+</html>

@@ -21,12 +21,12 @@ env/
 *.db
 *.sqlite3
 
-# Uploads & generated files
-uploads/
-reports/
+# Uploads & generated files (anchored so app/reports/ source is kept)
+/uploads/
+/reports/
 
 # Logs
-logs/
+/logs/
 
 # IDE
 .idea/
